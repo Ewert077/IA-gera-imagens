@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gerador de Imagens IA</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; text-align: center; }
+    input, button { padding: 10px; margin: 10px 0; font-size: 16px; }
+    img { margin-top: 20px; max-width: 100%; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <h1>🎨 Gerador de Imagem com IA</h1>
+  <input type="text" id="prompt" placeholder="Digite o que você quer ver..." size="40" />
+  <br />
+  <button onclick="gerarImagem()">Gerar Imagem</button>
+
+  <div id="resultado"></div>
+
+  <script>
+    function gerarImagem() {
+      const prompt = document.getElementById("prompt").value.trim();
+      const resultado = document.getElementById("resultado");
+
+      if (!prompt) {
+        alert("Digite algo antes de gerar!");
+        return;
+      }
+
+      resultado.textContent = "⏳ Gerando imagem...";
+
+      fetch("api.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.imagem_url) {
+          resultado.innerHTML = `<img src="${data.imagem_url}" alt="Imagem gerada" />`;
+        } else if (data.erro) {
+          resultado.textContent = "❌ " + data.erro;
+        } else {
+          resultado.textContent = "❌ Erro ao gerar imagem.";
+        }
+      })
+      .catch(() => {
+        resultado.textContent = "❌ Erro na requisição.";
+      });
+    }
+  </script>
+</body>
+</html>
